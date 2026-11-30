@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets and local settings — never commit
+.env
+.claude/settings.local.json
+
+# Data: raw/derived artifacts are reproducible from data/corpus_manifest.yaml (URLs + sha256)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Indexes, experiment tracking, model caches — rebuilt locally
+indexes/
+mlruns/
+mlartifacts/
+.hf_cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+docs
+configs
+README.md 
+data 
