@@ -6,7 +6,8 @@ from deepeval.metrics import ContextualPrecisionMetric, ContextualRecallMetric
 from deepeval.models import OllamaModel
 from deepeval.test_case import LLMTestCase
 
-from nepal_legal_ai.retrieval.retriever import Retriever
+from nepal_legal_ai.retrieval.hybrid import HybridRetriever
+from nepal_legal_ai.retrieval.reranker import RerankingRetriever
 
 GOLDEN_PATH = "data/golden/retriever_golden.json"
 # local judge model running in Ollama (no OpenAI key needed)
@@ -72,13 +73,13 @@ def run(retriever, limit=None):
         ContextualPrecisionMetric(threshold=THRESHOLD, model=judge, include_reason=True),
     ]
 
-    # 4. EVALUATE --- one case at a time, because a local Ollama model is slow with many parallel calls
+    # 4. EVALUATE --- one case at a time, parallel calls make the local Ollama model time out
     result = evaluate(
         test_cases=test_cases,
         metrics=metrics,
         async_config=AsyncConfig(run_async=False),
         hyperparameters={
-            "retriever": "dense (cosine similarity)",
+            "retriever": type(retriever).__name__,
             "embedding_model": "BAAI/bge-m3",
             "vector_db": "chromadb",
             "chunk_size": 1000,
@@ -95,7 +96,9 @@ def run(retriever, limit=None):
 
 
 if __name__ == "__main__":
-    summary = run(Retriever())
+    # EXP-003: RerankingRetriever() = dense top 20 -> cross-encoder -> top 5
+    # EXP-004: hybrid (BM25 + dense, RRF) top 20 -> cross-encoder -> top 5
+    summary = run(RerankingRetriever(base_retriever=HybridRetriever()))
     print("\n===== Retriever evaluation =====")
     for name, score in summary.items():
         print(f"{name}: {score:.3f}")
