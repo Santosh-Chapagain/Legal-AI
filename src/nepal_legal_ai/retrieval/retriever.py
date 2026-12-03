@@ -25,6 +25,7 @@ class Retriever:
                     "text": text,
                     "source": metadata["source"],
                     "page": metadata["page"],
+                    "article": metadata.get("article", ""),
                     # chroma gives cosine distance, similarity = 1 - distance
                     "score": round(1 - distance, 4),
                 }

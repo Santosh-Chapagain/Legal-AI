@@ -22,7 +22,13 @@ class HybridRetriever:
         # build the BM25 index from every chunk stored in Chroma
         data = self.dense.collection.get(include=["documents", "metadatas"])
         self.chunks = [
-            {"id": chunk_id, "text": text, "source": metadata["source"], "page": metadata["page"]}
+            {
+                "id": chunk_id,
+                "text": text,
+                "source": metadata["source"],
+                "page": metadata["page"],
+                "article": metadata.get("article", ""),
+            }
             for chunk_id, text, metadata in zip(data["ids"], data["documents"], data["metadatas"])
         ]
         self.bm25 = BM25Okapi([tokenize(chunk["text"]) for chunk in self.chunks])

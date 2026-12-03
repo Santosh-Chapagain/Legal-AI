@@ -16,6 +16,8 @@ dependencies = [
     "sentence-transformers>=5.0",
     "chromadb>=1.5",
     "rank-bm25>=0.2",
+    "langchain-core>=1.0",
+    "langchain-ollama>=1.0",
 ]
 
 # Environment: the project runs in an existing conda env. These lists document what the code
