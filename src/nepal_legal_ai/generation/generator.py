@@ -20,7 +20,6 @@ Rules:
 - Answer thoroughly: identify every distinct part of the question and cover each one, using all the relevant points the context provides.
 
 - Explain in simple, plain language that an ordinary citizen can understand. Briefly unpack any legal term you use.
-
 - Cite every fact like (Article <number>, Source <n>). Take the Article number ONLY from the source label, for example "[Source 1] (Article 100, page 54)". If a label lists two Articles, use the one the fact belongs to. If a label has no Article, cite only (Source <n>, page <page>).
 
 - A number in brackets like "(3)" is a clause, not an Article. You may add it after the Article, like (Article 100(3), Source 1), only if that clause is written in the source.

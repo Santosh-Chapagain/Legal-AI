@@ -85,8 +85,7 @@ def run(limit=None):
             "generator_model": GENERATOR_MODEL_NAME,
             "context": "golden context (isolation)",
             "disclaimer": "added in code, not judged",
-            "citations": "Article number from chunk metadata",
-            "judge_model": JUDGE_MODEL_NAME,
+            "citations": "Article number from chunk metadata",            "judge_model": JUDGE_MODEL_NAME,
             "golden_set": GOLDEN_PATH,
         },
     )
