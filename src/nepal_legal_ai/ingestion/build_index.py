@@ -1,4 +1,9 @@
-from nepal_legal_ai.ingestion.chunker import add_article_numbers, chunk_pages
+from nepal_legal_ai.ingestion.chunker import (
+    add_article_numbers,
+    add_parts_and_schedules,
+    chunk_pages,
+    make_outline_chunk,
+)
 from nepal_legal_ai.ingestion.embedder import embed_texts, load_embedding_model
 from nepal_legal_ai.ingestion.pdf_loader import load_pdf
 from nepal_legal_ai.ingestion.vector_store import add_chunks, create_collection
@@ -15,6 +20,9 @@ def main():
     print(f"Loaded {len(pages)} pages")
 
     chunks = add_article_numbers(chunk_pages(pages, SOURCE_NAME))
+    chunks = add_parts_and_schedules(chunks)
+    # added last, so the ids of the other chunks do not change
+    chunks.append(make_outline_chunk(chunks, SOURCE_NAME))
     print(f"Created {len(chunks)} chunks")
 
     model = load_embedding_model(EMBEDDING_MODEL)

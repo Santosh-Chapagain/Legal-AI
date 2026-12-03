@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "streamlit-chat",
+      "runtimeExecutable": "C:\\Users\\Acer\\anaconda3\\envs\\myenv\\python.exe",
+      "runtimeArgs": ["-m", "streamlit", "run", "src/nepal_legal_ai/ui/app.py", "--server.headless", "true", "--server.port", "8501"],
+      "env": { "PYTHONPATH": "src" },
+      "port": 8501
+    }
+  ]
+}

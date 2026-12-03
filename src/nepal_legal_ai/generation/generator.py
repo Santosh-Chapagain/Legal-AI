@@ -64,6 +64,8 @@ def format_context(chunks):
 def source_info(chunk):
     """Article and page of a chunk, e.g. "Article 100, page 54"."""
     article = chunk.get("article", "")
+    if not article and chunk.get("schedule"):
+        return f"Schedule {chunk['schedule']}, page {chunk['page']}"
     if not article:
         return f"page {chunk['page']}"
     word = "Articles" if "," in article else "Article"

@@ -15,8 +15,8 @@ class RerankingRetriever:
         self.reranker = CrossEncoder(model_name)
         self.candidates = candidates
 
-    def retrieve(self, query, top_k=5):
-        chunks = self.retriever.retrieve(query, top_k=self.candidates)
+    def retrieve(self, query, top_k=5, part=None):
+        chunks = self.retriever.retrieve(query, top_k=self.candidates, part=part)
 
         # cross-encoder reads the question and the chunk together and gives a relevance score
         scores = self.reranker.predict([(query, chunk["text"]) for chunk in chunks])

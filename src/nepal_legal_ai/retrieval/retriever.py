@@ -4,6 +4,11 @@ from nepal_legal_ai.ingestion.embedder import load_embedding_model
 from nepal_legal_ai.ingestion.vector_store import get_collection
 
 
+def in_part(chunk, part):
+    """True if the chunk belongs to the Part, chunk metadata lists its Parts, e.g. "2, 3"."""
+    return str(part) in chunk["part"].split(", ")
+
+
 class Retriever:
     """Baseline retriever: returns the chunks most similar to the query (cosine similarity)."""
 
@@ -11,9 +16,11 @@ class Retriever:
         self.model = load_embedding_model(model_name)
         self.collection = get_collection(chroma_folder, collection_name)
 
-    def retrieve(self, query, top_k=5):
+    def retrieve(self, query, top_k=5, part=None):
         query_vector = self.model.encode(query, normalize_embeddings=True)
-        results = self.collection.query(query_embeddings=[query_vector.tolist()], n_results=top_k)
+        # to search inside one Part, rank every chunk and keep only that Part's chunks
+        n_results = self.collection.count() if part else top_k
+        results = self.collection.query(query_embeddings=[query_vector.tolist()], n_results=n_results)
 
         chunks = []
         for chunk_id, text, metadata, distance in zip(
@@ -26,11 +33,15 @@ class Retriever:
                     "source": metadata["source"],
                     "page": metadata["page"],
                     "article": metadata.get("article", ""),
+                    "part": metadata.get("part", ""),
+                    "schedule": metadata.get("schedule", ""),
                     # chroma gives cosine distance, similarity = 1 - distance
                     "score": round(1 - distance, 4),
                 }
             )
-        return chunks
+        if part:
+            chunks = [chunk for chunk in chunks if in_part(chunk, part)]
+        return chunks[:top_k]
 
 
 if __name__ == "__main__":

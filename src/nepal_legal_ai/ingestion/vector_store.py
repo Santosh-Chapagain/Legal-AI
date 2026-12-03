@@ -21,6 +21,7 @@ def add_chunks(collection, chunks, vectors):
         documents=[c["text"] for c in chunks],
         embeddings=vectors.tolist(),
         metadatas=[
-            {"source": c["source"], "page": c["page"], "article": c["article"]} for c in chunks
+            {"source": c["source"], "page": c["page"], "article": c["article"], "part": c["part"], "schedule": c["schedule"]}
+            for c in chunks
         ],
     )

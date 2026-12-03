@@ -3,7 +3,7 @@ import sys
 
 from rank_bm25 import BM25Okapi
 
-from nepal_legal_ai.retrieval.retriever import Retriever
+from nepal_legal_ai.retrieval.retriever import Retriever, in_part
 
 
 def tokenize(text):
@@ -28,19 +28,24 @@ class HybridRetriever:
                 "source": metadata["source"],
                 "page": metadata["page"],
                 "article": metadata.get("article", ""),
+                "part": metadata.get("part", ""),
+                "schedule": metadata.get("schedule", ""),
             }
             for chunk_id, text, metadata in zip(data["ids"], data["documents"], data["metadatas"])
         ]
         self.bm25 = BM25Okapi([tokenize(chunk["text"]) for chunk in self.chunks])
 
-    def bm25_search(self, query, top_k):
+    def bm25_search(self, query, top_k, part=None):
         scores = self.bm25.get_scores(tokenize(query))
-        best = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
-        return [dict(self.chunks[i]) for i in best]
+        best = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+        if part:
+            best = [i for i in best if in_part(self.chunks[i], part)]
+        return [dict(self.chunks[i]) for i in best[:top_k]]
 
-    def retrieve(self, query, top_k=5):
-        dense_results = self.dense.retrieve(query, top_k=self.candidates)
-        bm25_results = self.bm25_search(query, self.candidates)
+    def retrieve(self, query, top_k=5, part=None):
+        # part=3 searches only inside Part 3
+        dense_results = self.dense.retrieve(query, top_k=self.candidates, part=part)
+        bm25_results = self.bm25_search(query, self.candidates, part=part)
 
         # RRF: a chunk gets 1 / (k + rank) from each list, chunks found by both lists score higher
         rrf_scores = {}
